@@ -1149,4 +1149,4 @@ iot_button_register_power_save_cb(&config);
 
 - [[02-ESP-IDF-核心外设速查]] — GPIO、低功耗（RTC GPIO 唤醒）
 - [[LVGL-显示原理]]、[[lvgl_config]] — LVGL 基础笔记
-- [[架构/嵌入式设计模式-事件总线]] — 按键事件分发可参考
+- [[嵌入式架构设计-事件总线]] — 按键事件分发可参考

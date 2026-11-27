@@ -473,4 +473,4 @@ struct sensor_driver_api {
 - [[01-Zephyr-核心API]]——线程、信号量、工作队列（trigger 回调与采集线程的基础）
 - [[03-Zephyr-设备树与驱动开发]]——binding、compatible 与驱动查找流程
 - [[05-Zephyr-官方组件用法]]——zbus（把传感器数据发布给其他模块时使用）
-- [[嵌入式设计模式-事件总线]]——zbus 的底层实现分析
+- [[嵌入式架构设计-事件总线]]——zbus 的底层实现分析

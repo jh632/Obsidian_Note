@@ -7,7 +7,7 @@ aliases: [zbus, Zephyr bus, zbus笔记]
 # zbus（Zephyr 软件消息总线）
 
 > 2026-09-01 按老师讲解整理，并对照[官方文档](https://docs.zephyrproject.org/latest/services/zbus/index.html)与 `zephyr/include/zephyr/zbus/zbus.h` 源码逐条核对；与官方不一致之处见文末「勘误」。
-> 相关笔记：[[嵌入式设计模式-事件总线]]（含 VDED / iterable section 实现剖析） [[zephyr核心api]]
+> 相关笔记：[[嵌入式架构设计-事件总线]]（含 VDED / iterable section 实现剖析） [[zephyr核心api]]
 
 ## 1. 一句话
 

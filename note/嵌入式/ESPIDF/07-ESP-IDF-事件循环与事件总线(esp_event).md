@@ -7,7 +7,7 @@ aliases: [esp_event, ESP-IDF事件循环, 事件循环库, ESP-IDF事件总线]
 # ESP-IDF 事件循环与事件总线（esp_event）
 
 > 2026-09-02 对照[官方文档《事件循环库》](https://docs.espressif.com/projects/esp-idf/zh_CN/latest/esp32/api-reference/system/esp_event.html)与 `esp-idf/components/esp_event/` 源码整理。
-> 相关笔记：[[zbus]]（Zephyr 的事件总线，本笔记多处对比）[[嵌入式设计模式-事件总线]]（Event/Command/State 区分等设计原则）[[04-ESP-IDF-WiFi与网络]]（esp_event 在 WiFi 里的实际用法）
+> 相关笔记：[[zbus]]（Zephyr 的事件总线，本笔记多处对比）[[嵌入式架构设计-事件总线]]（Event/Command/State 区分等设计原则）[[04-ESP-IDF-WiFi与网络]]（esp_event 在 WiFi 里的实际用法）
 
 ## 1. 一句话
 
@@ -227,7 +227,7 @@ esp_event_post_to(loop, UI_EVENT, UI_EVENT_REFRESH, NULL, 0, portMAX_DELAY);
 
 ## 11. 设计建议
 
-- **区分 Event / Command / State**：命名严格 `EVENT_xxx`（已发生的事实）/ `CMD_xxx`（请求执行）/ 状态机状态，不要把"请求"和"事实"混在一个枚举里。详见 [[嵌入式设计模式-事件总线]]。
+- **区分 Event / Command / State**：命名严格 `EVENT_xxx`（已发生的事实）/ `CMD_xxx`（请求执行）/ 状态机状态，不要把"请求"和"事实"混在一个枚举里。详见 [[嵌入式架构设计-事件总线]]。
 - **不要搞万能事件总线 + 巨大 enum**：按领域定义事件根基（`SENSOR_EVENT`、`POWER_EVENT`、`OTA_EVENT`…），一个 base 一个主题。
 - **内部动作不绕总线**：模块内部函数调用别发事件，总线只表达"其他模块可能关心的事"。
 - **高频数据走队列/DMA/ringbuffer**，事件总线只做通知。
@@ -238,4 +238,4 @@ esp_event_post_to(loop, UI_EVENT, UI_EVENT_REFRESH, NULL, 0, portMAX_DELAY);
 - 官方文档（事件循环库）：https://docs.espressif.com/projects/esp-idf/zh_CN/latest/esp32/api-reference/system/esp_event.html
 - 源码：`esp-idf/components/esp_event/`（`esp_event.c` / `default_event_loop.c` / `include/esp_event.h` / `include/esp_event_base.h`）
 - 官方示例：`examples/system/esp_event/default_event_loop`、`examples/system/esp_event/user_event_loops`
-- 相关笔记：[[zbus]] [[嵌入式设计模式-事件总线]] [[04-ESP-IDF-WiFi与网络]]
+- 相关笔记：[[zbus]] [[嵌入式架构设计-事件总线]] [[04-ESP-IDF-WiFi与网络]]
