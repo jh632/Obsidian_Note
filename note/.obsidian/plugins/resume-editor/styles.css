@@ -1,0 +1,2537 @@
+/* Resume Editor - Obsidian Plugin Styles
+   使用 Obsidian 主题 CSS 变量，无硬编码颜色 */
+
+.review-editor-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--background-primary);
+}
+
+.re-toolbar {
+  /* 导出进度条以本元素为定位基准（top:100% 挂到下沿），见下方 .re-progress */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  /* 上边距收紧到 0，按钮直接贴着 Obsidian 视图头部；下边距保留 4px 呼吸感 */
+  padding: 0 var(--size-4-3, 12px) 4px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  flex-wrap: wrap;
+}
+
+/* 模板下拉（现居「全局样式」面板内）：胶囊型——
+   大圆角 999px + secondary 底 + 自绘箭头，hover 提亮底色。
+   用 .re-select.re-tpl-select 提权到 (0,2,0)，压住后文的 .re-select 通版规则（width:100% 等）。 */
+.re-select.re-tpl-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: auto;
+  min-width: 110px;
+  max-width: 160px;
+  padding: 4px 28px 4px 12px;
+  font-size: var(--font-ui-small, 13px);
+  color: var(--text-normal);
+  background-color: var(--background-secondary);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 100ms, border-color 100ms;
+}
+
+.re-select.re-tpl-select:hover {
+  background-color: var(--background-modifier-border-hover);
+}
+
+.re-select.re-tpl-select:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus, rgba(120, 120, 200, 0.15));
+}
+
+.re-export-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.re-export-menu,
+.re-mode-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  /* 向右展开（与按钮左缘对齐）：导出按钮在工具栏左侧（保存 → 显示模式 → 导出），
+     以前写 right:0 会向左伸出视图边缘，被 .view-content 的 overflow:hidden 裁掉半个字 */
+  left: 0;
+  min-width: 140px;
+  padding: 4px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius, 8px);
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s, 0 2px 8px rgba(0, 0, 0, 0.12));
+  z-index: 10;
+}
+
+.re-export-item,
+.re-mode-item {
+  padding: 6px 10px;
+  border-radius: var(--button-radius, 6px);
+  font-size: var(--font-ui-small, 13px);
+  color: var(--text-normal);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.re-export-item:hover,
+.re-mode-item:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-accent);
+}
+
+/* 显示模式下拉：高亮当前选中的模式（选择器语义，导出/添加为动作菜单无需此项） */
+.re-mode-item.is-active {
+  color: var(--text-accent);
+  background: var(--background-modifier-hover);
+}
+
+/* ===== 导出进度条（工具栏下沿的通栏细条） =====
+   挂在 .re-toolbar 的 top:100%，落在工具栏那一行与两栏内容之间的空白里
+   （.re-dual 自带 8px 内边距，条只有 3px，压不到任何文字）。
+   绝对定位 → 出现和消失都不会把下面的表单/预览推一下，零布局位移。
+   pointer-events: none → 导出期间不拦截任何鼠标/触摸事件，
+   这是"不要卡到没法操作"这条需求的硬保证，而不是靠视觉上看起来没卡。
+   进度只动 transform：渲染阶段主线程会被 html2canvas 独占，
+   而声明式关键帧动画由合成线程驱动，此时仍会继续跑，条不会停住。 */
+.re-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 1;
+  height: 3px;
+  background: var(--background-modifier-border);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.re-progress-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--interactive-accent, #4c6ef5);
+  transform: scaleX(var(--re-progress, 0));
+  transform-origin: left center;
+  transition: transform 160ms linear;
+}
+
+/* 不定进度：该阶段内部无法量化（渲染排版、编码分页），只表示"仍在进行" */
+.re-progress.is-indeterminate .re-progress-bar {
+  width: 34%;
+  transform: none;
+  animation: re-progress-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes re-progress-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(300%); }
+}
+
+.re-progress.is-done .re-progress-bar {
+  background: var(--color-green, #2f9e44);
+}
+
+.re-progress.is-failed .re-progress-bar {
+  background: var(--color-red, #e03131);
+}
+
+.re-export-btn.is-exporting {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .re-progress-bar {
+    transition: none;
+  }
+  .re-progress.is-indeterminate .re-progress-bar {
+    animation: none;
+    transform: none;
+    width: 100%;
+    opacity: 0.55;
+  }
+}
+
+.re-btn.re-btn {
+  font-size: var(--font-ui-small, 13px);
+  padding: 4px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--button-radius, 6px);
+  cursor: pointer;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  height: auto;
+  min-height: 28px;
+  box-shadow: none;
+}
+
+.re-btn.re-btn:hover {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+.re-btn.re-btn.re-primary {
+  background: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.re-btn.re-btn.re-primary:hover {
+  filter: brightness(1.05);
+  color: var(--text-on-accent);
+}
+
+.re-dual {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.1fr);
+  gap: var(--size-4-2, 8px);
+  flex: 1;
+  min-height: 0;
+  /* 底部内边距收为 0，编辑/预览卡片直接顶到视图下沿（状态栏上方）；左右上保留 8px 呼吸感 */
+  padding: var(--size-4-2, 8px) var(--size-4-2, 8px) 0;
+}
+
+.re-pane {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius, 8px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--background-primary);
+}
+
+.re-pane-head {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  font-weight: 600;
+  font-size: var(--font-ui-small, 13px);
+  background: var(--background-secondary);
+}
+
+.re-pane-body {
+  padding: 10px;
+  overflow: auto;
+  flex: 1;
+}
+
+/* ===== 桌面端「调整页面显示」三态切换 =====
+   .re-mode-* 仅由桌面端 JS 加在视图根节点；移动端用「显示模式」下拉框（仅 编辑页/预览页）
+   切换，靠 .re-active 控制显隐，不会加这些类 */
+.review-editor-root:not(.re-mobile).re-mode-edit .re-dual {
+  grid-template-columns: 1fr;
+}
+.review-editor-root:not(.re-mobile).re-mode-edit .re-preview-pane {
+  display: none;
+}
+.review-editor-root:not(.re-mobile).re-mode-preview .re-dual {
+  grid-template-columns: 1fr;
+}
+.review-editor-root:not(.re-mobile).re-mode-preview .re-form-pane {
+  display: none;
+}
+.review-editor-root:not(.re-mobile).re-mode-split .re-dual {
+  grid-template-columns: minmax(300px, 1fr) minmax(340px, 1.1fr);
+}
+
+/* 工具栏占位：把右侧导出/保存推到最右 */
+.re-toolbar-spacer {
+  flex: 1;
+  min-width: 8px;
+}
+
+.re-mode-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 表单 */
+.re-sect {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius, 8px);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.re-sect > summary {
+  padding: 6px 10px;
+  background: var(--background-secondary);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--font-ui-small, 13px);
+  list-style: none;
+}
+
+.re-sect > summary::-webkit-details-marker {
+  display: none;
+}
+
+.re-sect .re-sect-body {
+  padding: 8px 10px;
+}
+
+.re-field {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.re-field > span {
+  display: block;
+  font-size: var(--font-ui-smaller, 12px);
+  color: var(--text-faint);
+  margin-bottom: 2px;
+}
+
+/* 可配置基础字段：每行一个，带拖拽/显示/删除 */
+.re-basic-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.re-basic-field-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--button-radius, 6px);
+  background: var(--background-primary);
+}
+
+.re-basic-field-row.re-hidden {
+  opacity: 0.55;
+  background: var(--background-secondary);
+}
+
+.re-basic-field-row.re-dragging {
+  opacity: 0.5;
+}
+
+.re-basic-field-drag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  cursor: grab;
+  color: var(--text-faint);
+  flex: none;
+  touch-action: none;
+}
+
+.re-basic-field-drag:active {
+  cursor: grabbing;
+}
+
+.re-basic-field-drag svg,
+.re-basic-field-drag .svg-icon {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
+}
+
+.re-basic-field-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  flex: none;
+}
+
+.re-basic-field-icon svg,
+.re-basic-field-icon .svg-icon {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
+}
+
+.re-basic-field-label {
+  flex: none;
+  font-size: var(--font-ui-small, 13px);
+  color: var(--text-normal);
+  min-width: 56px;
+}
+
+.re-basic-field-input-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.re-basic-field-input-wrap .re-input {
+  margin-bottom: 0;
+}
+
+.re-basic-field-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.re-add-basic-field-wrap {
+  margin-bottom: 10px;
+}
+
+/* 头像字段：卡片式布局（预览与选图合并） */
+.re-avatar-field .re-avatar-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius, 8px);
+  background: var(--background-secondary);
+}
+
+.re-avatar-field .re-avatar-preview {
+  position: relative;
+  flex: none;
+  width: 90px;
+  height: 112px;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* 头像编辑器预览：通过 data-ratio / data-radius 属性驱动尺寸与圆角（避免 JS setCssProps） */
+.re-avatar-preview[data-ratio="1:1"] { width: 90px; height: 90px; }
+.re-avatar-preview[data-ratio="4:5"] { width: 90px; height: 113px; }
+.re-avatar-preview[data-ratio="3:4"] { width: 90px; height: 120px; }
+.re-avatar-preview[data-radius="none"] { border-radius: 0; }
+.re-avatar-preview[data-radius="sm"] { border-radius: 6px; }
+.re-avatar-preview[data-radius="md"] { border-radius: 14px; }
+.re-avatar-preview[data-radius="lg"] { border-radius: 999px; }
+
+.re-avatar-field .re-avatar-preview:hover {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus, rgba(120, 120, 200, 0.15));
+}
+
+.re-avatar-field .re-avatar-preview:focus-visible {
+  outline: none;
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px var(--interactive-accent);
+}
+
+.re-avatar-field .re-avatar-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.re-avatar-field .re-avatar-preview-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  text-align: center;
+  font-size: var(--font-ui-smaller, 11px);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+.re-avatar-field .re-avatar-preview:not(.re-avatar-empty) .re-avatar-preview-hint {
+  display: none;
+}
+
+.re-avatar-field .re-avatar-preview.re-avatar-empty .re-avatar-preview-img {
+  display: none;
+}
+
+.re-avatar-field .re-avatar-controls {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.re-avatar-field .re-avatar-path-row {
+  display: block;
+}
+
+.re-avatar-field .re-avatar-ctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.re-avatar-field .re-avatar-ctl-label {
+  flex: none;
+  width: 56px;
+  font-size: var(--font-ui-smaller, 12px);
+  color: var(--text-faint);
+}
+
+.re-avatar-field .re-range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--interactive-accent);
+}
+
+.re-avatar-field .re-avatar-val {
+  flex: none;
+  font-size: var(--font-ui-smaller, 12px);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 42px;
+  text-align: right;
+}
+
+.re-avatar-field .re-avatar-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.re-input,
+.re-textarea,
+.re-select {
+  width: 100%;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--button-radius, 6px);
+  padding: 5px 8px;
+  font-size: var(--font-ui-small, 13px);
+  font-family: inherit;
+  color: var(--text-normal);
+  background: var(--background-primary);
+}
+
+.re-textarea {
+  resize: vertical;
+  min-height: 52px;
+  border-radius: 0;
+}
+
+.re-input:focus,
+.re-textarea:focus,
+.re-select:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus, rgba(120, 120, 200, 0.15));
+}
+
+/* 可折叠条目卡片（教育/工作/项目经历共用） */
+.re-entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2, 8px);
+}
+
+.re-entry-card {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius, 8px);
+  background: var(--background-secondary);
+  overflow: hidden;
+}
+
+.re-entry-card.re-hidden {
+  opacity: 0.55;
+  background: var(--background-primary);
+}
+
+.re-entry-card.re-collapsed .re-entry-body {
+  display: none;
+}
+
+.re-entry-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1, 4px);
+  padding: 6px 8px;
+  background: var(--background-primary);
+  border-bottom: 1px solid var(--background-modifier-border);
+  cursor: pointer;
+  user-select: none;
+}
+
+.re-entry-card.re-collapsed .re-entry-bar {
+  border-bottom: none;
+}
+
+.re-entry-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1, 4px);
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-ui-small, 13px);
+  color: var(--text-normal);
+}
+
+.re-entry-summary > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.re-entry-summary-org {
+  font-weight: 600;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.re-entry-summary-title {
+  color: var(--text-muted);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.re-entry-summary-title::before {
+  content: "·";
+  margin-right: var(--size-4-1, 4px);
+  color: var(--text-faint);
+}
+
+.re-entry-summary-time {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller, 12px);
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.re-entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.re-entry-card.re-dragging {
+  opacity: 0.5;
+}
+
+.re-entry-body {
+  padding: 10px;
+}
+
+.re-entry-row {
+  display: flex;
+  gap: var(--size-4-2, 8px);
+  align-items: flex-start;
+}
+
+.re-entry-row > .re-field {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.re-field-half {
+  flex: 1;
+  min-width: 0;
+}
+
+.re-field-end-time .re-end-time-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2, 8px);
+}
+
+.re-field-end-time .re-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.re-current-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-size: var(--font-ui-small, 13px);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.re-current-toggle input[type="checkbox"] {
+  accent-color: var(--interactive-accent);
+}
+
+.re-current-label {
+  white-space: nowrap;
+}
+
+.re-icon-btn.re-entry-rm {
+  color: var(--text-faint);
+}
+
+.re-icon-btn.re-entry-rm:hover {
+  color: var(--text-error, #d24b4b);
+  background: var(--background-modifier-hover);
+}
+
+.re-row {
+  display: flex;
+  gap: var(--size-4-2, 8px);
+  align-items: center;
+}
+
+.re-row > * {
+  flex: 1;
+}
+
+.re-paper .r-details {
+  margin-top: 4px;
+  font-size: 0.96em;
+}
+
+.re-paper .r-details ul,
+.re-paper .r-details ol {
+  margin: 3px 0 0;
+  padding-left: 18px;
+}
+
+.re-paper .r-details p {
+  margin: 0 0 2px;
+}
+
+/* 布局选择 */
+.re-layout-row {
+  display: flex;
+  gap: var(--size-4-1, 4px);
+}
+
+.re-layout-btn.re-layout-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--button-radius, 6px);
+  background: var(--background-secondary);
+  cursor: pointer;
+  padding: 0;
+  box-shadow: none;
+}
+
+.re-layout-btn.re-layout-btn.re-on {
+  border-color: var(--interactive-accent);
+  background: var(--background-modifier-hover);
+}
+
+.re-layout-icon {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.re-layout-icon::before,
+.re-layout-icon::after {
+  content: "";
+  display: block;
+  background: currentColor;
+}
+
+/* 左：圆点 + 横线 */
+.re-layout-left::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.re-layout-left::after {
+  width: 20px;
+  height: 3px;
+  border-radius: 1px;
+}
+
+/* 上：圆点在上，横线在下 */
+.re-layout-top {
+  flex-direction: column;
+}
+.re-layout-top::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.re-layout-top::after {
+  width: 20px;
+  height: 3px;
+  border-radius: 1px;
+}
+
+/* 右：横线 + 圆点 */
+.re-layout-right::before {
+  width: 20px;
+  height: 3px;
+  border-radius: 1px;
+}
+.re-layout-right::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* 自定义字段 */
+.re-cf-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: var(--radius, 7px);
+  margin-bottom: 8px;
+  background: var(--background-secondary);
+}
+
+.re-cf-row .re-input {
+  margin-bottom: 0;
+}
+
+.re-icon-btn.re-cf-icon-btn {
+  width: 30px;
+  height: 30px;
+  border: 1px dashed var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-muted);
+  border-radius: var(--button-radius, 6px);
+  cursor: pointer;
+  padding: 0;
+}
+
+.re-icon-btn.re-cf-icon-btn:hover {
+  border-color: var(--background-modifier-border-hover);
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.re-icon-btn.re-cf-icon-btn svg,
+.re-icon-btn.re-cf-icon-btn .svg-icon {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+}
+
+.re-icon-picker {
+  position: fixed;
+  z-index: 9999;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius, 8px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  padding: 8px;
+  min-width: 180px;
+}
+
+.re-icon-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.re-icon-picker-item.re-icon-picker-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--button-radius, 6px);
+  cursor: pointer;
+  padding: 0;
+  box-shadow: none;
+}
+
+.re-icon-picker-item.re-icon-picker-item:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.re-icon-picker-item.re-icon-picker-item.re-on {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+  background: var(--background-modifier-active-hover);
+}
+
+.re-icon-picker-item.re-icon-picker-item svg,
+.re-icon-picker-item.re-icon-picker-item .svg-icon {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
+}
+
+.re-cf-label {
+  flex: 0 0 90px;
+}
+
+.re-cf-value {
+  flex: 1;
+  min-width: 80px;
+}
+
+.re-cf-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.re-cf-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.re-cf-toggle input[type="checkbox"] {
+  display: none;
+}
+
+.re-icon-btn.re-cf-toggle-btn {
+  color: var(--text-faint);
+}
+
+.re-icon-btn.re-cf-toggle-btn.re-on {
+  color: var(--interactive-accent);
+  background: var(--background-modifier-active-hover);
+}
+
+.re-icon-btn.re-cf-rm {
+  color: var(--text-faint);
+}
+
+.re-icon-btn.re-cf-rm:hover {
+  color: var(--text-error, #d24b4b);
+  background: var(--background-modifier-hover);
+}
+
+.re-btn-block {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* 预览纸张 */
+.re-preview-scroll {
+  height: 100%;
+  overflow: auto;
+  padding: 14px;
+  background: var(--background-secondary);
+}
+
+/* 移动端 A4 预览缩放：动态值由 setCssProps 注入 CSS 变量 */
+.re-preview-scaled {
+  width: var(--re-pw, 794px);
+  transform-origin: top left;
+  transform: scale(var(--re-scale, 1));
+  margin-bottom: var(--re-mb, 0);
+}
+
+.re-paper {
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--r-page-padding, 30px 36px);
+  min-height: 900px;
+  color: var(--text-normal);
+  /* 全局样式变量：由编辑视图注入（--r-theme / --r-font-size / --r-line-height / --r-sec-spacing） */
+  font-size: var(--r-font-size, 13px);
+  line-height: var(--r-line-height, 1.5);
+}
+
+/* header：头像 / 姓名岗位 / 联系信息 三栏布局 */
+.re-paper .r-header {
+  display: grid;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+/* left：头像 | 姓名岗位 | 联系信息 */
+.re-paper .r-header.r-layout-left {
+  grid-template-columns: auto 1fr auto;
+}
+.re-paper .r-header.r-layout-left .r-header-text {
+  justify-self: start;
+}
+
+/* right：联系信息 | 姓名岗位（右对齐）| 头像（最右） */
+.re-paper .r-header.r-layout-right {
+  grid-template-columns: 1fr auto auto;
+}
+.re-paper .r-header.r-layout-right .r-contact-grid {
+  order: 1;
+}
+.re-paper .r-header.r-layout-right .r-header-text {
+  order: 2;
+  justify-self: end;
+  text-align: right;
+}
+.re-paper .r-header.r-layout-right .r-avatar {
+  order: 3;
+}
+
+/* top：头像在上居中，姓名岗位居中，联系信息水平流式排列并自动换行 */
+.re-paper .r-header.r-layout-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.re-paper .r-header-text {
+  min-width: 0;
+}
+
+.re-paper .r-avatar {
+  width: 90px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  flex: none;
+}
+
+.re-paper .r-header-text {
+  min-width: 0;
+}
+
+.re-paper .r-name {
+  font-size: calc(var(--r-font-size, 13px) * 2);
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: var(--text-normal);
+}
+
+.re-paper .r-role {
+  color: var(--text-muted);
+  font-size: 1em;
+  margin-bottom: 0;
+}
+
+.re-paper .r-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  gap: 8px 18px;
+  font-size: 0.92em;
+  color: var(--text-muted);
+}
+
+.re-paper .r-header.r-layout-top .r-contact-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  width: 100%;
+}
+
+.re-paper .r-header.r-layout-top .r-contact-item {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+
+.re-paper .r-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.re-paper .r-ci-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.re-paper .r-ci-icon svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.re-paper .r-ci-label {
+  color: var(--text-faint);
+  flex: none;
+}
+
+.re-paper .r-ci-value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.re-paper .r-contact {
+  font-size: 0.92em;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.re-paper .r-contact span {
+  margin-right: 14px;
+}
+
+.re-paper h3.r-sec {
+  font-size: 1.08em;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid var(--r-theme, var(--interactive-accent));
+  padding-bottom: 3px;
+  margin: var(--r-sec-spacing, 16px) 0 8px;
+  color: var(--text-normal);
+}
+
+.re-paper .r-item {
+  margin-bottom: 10px;
+}
+
+.re-paper .r-item .r-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1em;
+}
+
+.re-paper .r-item .r-nm {
+  font-weight: 600;
+}
+
+.re-paper .r-item .r-dt {
+  color: var(--text-faint);
+  font-size: 0.92em;
+}
+
+.re-paper .r-item .r-sub {
+  color: var(--text-muted);
+  font-size: 0.96em;
+}
+
+.re-paper ul {
+  margin: 3px 0 0;
+  padding-left: 18px;
+}
+
+.re-paper ul li {
+  font-size: 0.96em;
+  margin: 2px 0;
+}
+
+.re-paper .r-skills {
+  font-size: 0.96em;
+  color: var(--text-muted);
+}
+
+/* 双栏模板 */
+.re-paper.re-two-col {
+  display: grid;
+  grid-template-columns: 34% 64%;
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+}
+
+.re-paper.re-two-col .r-col-left {
+  background: var(--r-theme, #475569);
+  color: #fff;
+  padding: 28px 18px;
+  min-height: 900px;
+  align-self: stretch;
+}
+
+.re-paper.re-two-col .r-col-left .r-twocol-avatar {
+  width: 110px;
+  height: 138px;
+  border-radius: 8px;
+  border: none;
+  display: block;
+  margin: 0 auto 18px;
+  object-fit: cover;
+}
+
+.re-paper.re-two-col .r-col-left .r-twocol-headtext {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.re-paper.re-two-col .r-col-left .r-name {
+  color: #fff;
+  font-size: calc(var(--r-font-size, 13px) * 1.8);
+  margin: 0 0 4px;
+}
+
+.re-paper.re-two-col .r-col-left .r-role {
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+}
+
+.re-paper.re-two-col .r-col-left .r-twocol-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+  font-size: 0.9em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.re-paper.re-two-col .r-col-left .r-twocol-contacts .r-contact-item {
+  gap: 10px;
+}
+
+.re-paper.re-two-col .r-col-left .r-twocol-contacts .r-ci-icon {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.re-paper.re-two-col .r-col-left .r-twocol-contacts .r-ci-value {
+  white-space: normal;
+}
+
+.re-paper.re-two-col .r-col-left h3.r-sec {
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  margin-top: 18px;
+}
+
+.re-paper.re-two-col .r-col-left .r-item .r-nm {
+  color: #fff;
+}
+
+.re-paper.re-two-col .r-col-left .r-item .r-sub {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.re-paper.re-two-col .r-col-left .r-item .r-dt {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.re-paper.re-two-col .r-col-left ul li {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.re-paper.re-two-col .r-col-right {
+  min-width: 0;
+  padding: 28px 22px;
+}
+
+.re-paper.re-two-col .r-col-right h3.r-sec {
+  border-bottom: 1px solid var(--r-theme, var(--interactive-accent));
+}
+
+/* 左栏无内容（basic 与教育均隐藏）时退回单列 */
+.re-paper.re-two-col.re-two-col-nogrid {
+  grid-template-columns: 1fr;
+}
+
+.re-paper.re-two-col.re-two-col-nogrid .r-col-right {
+  padding: var(--r-page-padding, 30px 36px);
+}
+
+/* 学术模板 */
+.re-paper.re-academic {
+  font-family: var(--font-text, Georgia, "Songti SC", serif);
+}
+
+.re-paper.re-academic .r-name {
+  text-align: center;
+  border-bottom: 3px double var(--text-normal);
+  padding-bottom: 6px;
+}
+
+.re-hint {
+  font-size: var(--font-ui-smaller, 11px);
+  color: var(--text-faint);
+  margin-top: 6px;
+}
+
+/* ===== 左侧模块栏 ===== */
+.re-section-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2, 8px);
+}
+
+.re-module {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius, 8px);
+  background: var(--background-primary);
+  overflow: hidden;
+}
+
+.re-module.re-collapsed .re-module-body {
+  display: none;
+}
+
+.re-module.re-collapsed .re-module-title,
+.re-module.re-collapsed .re-module-title-input {
+  color: var(--text-faint);
+}
+
+.re-module.re-dragging {
+  opacity: 0.5;
+}
+
+.re-module-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1, 4px);
+  padding: 6px 10px;
+  background: var(--background-secondary);
+  border-bottom: 1px solid var(--background-modifier-border);
+  cursor: pointer;
+  user-select: none;
+}
+
+.re-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  cursor: grab;
+  color: var(--text-faint);
+  flex: none;
+  touch-action: none;
+}
+
+.re-drag-handle:active {
+  cursor: grabbing;
+}
+
+.re-drag-handle svg,
+.re-drag-handle .svg-icon {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
+}
+
+.re-module-title {
+  font-weight: 600;
+  font-size: var(--font-ui-small, 13px);
+  flex: 1;
+  min-width: 0;
+}
+
+.re-module-title-input {
+  font-weight: 600;
+  font-size: var(--font-ui-small, 13px);
+  border: none;
+  background: transparent;
+  color: var(--text-normal);
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+
+.re-module-title-input:focus {
+  outline: none;
+  border-bottom: 1px solid var(--interactive-accent);
+}
+
+.re-module-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.re-icon-btn.re-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--button-radius, 6px);
+  cursor: pointer;
+  padding: 0;
+  box-shadow: none;
+}
+
+.re-icon-btn.re-icon-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.re-icon-btn.re-icon-btn.re-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.re-icon-btn.re-icon-btn svg,
+.re-icon-btn.re-icon-btn .svg-icon {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+}
+
+.re-module-body {
+  padding: 10px;
+}
+
+.re-sect-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2, 8px);
+}
+
+.re-add-module-wrap {
+  margin-top: var(--size-4-2, 8px);
+}
+
+.re-add-module {
+  width: 100%;
+}
+
+.re-add-menu {
+  margin-top: 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius, 8px);
+  background: var(--background-primary);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.re-add-item {
+  padding: 8px 12px;
+  font-size: var(--font-ui-small, 13px);
+  cursor: pointer;
+  color: var(--text-normal);
+}
+
+.re-add-item:hover {
+  background: var(--background-modifier-hover);
+  color: var(--interactive-accent);
+}
+
+.re-add-empty {
+  padding: 8px 12px;
+  font-size: var(--font-ui-small, 13px);
+  color: var(--text-faint);
+}
+
+/* ===== Classic 模板预览（迁移自 magic-resume，使用 Obsidian 主题变量） ===== */
+.re-paper.re-classic {
+  color: var(--text-normal);
+}
+
+.re-paper.re-classic .r-header-classic {
+  display: grid;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+
+.re-paper.re-classic .r-header.r-layout-left {
+  grid-template-columns: auto 1fr auto;
+}
+.re-paper.re-classic .r-header.r-layout-left .r-header-text {
+  justify-self: start;
+}
+.re-paper.re-classic .r-header.r-layout-right {
+  grid-template-columns: 1fr auto auto;
+}
+.re-paper.re-classic .r-header.r-layout-right .r-contact-grid {
+  order: 1;
+}
+.re-paper.re-classic .r-header.r-layout-right .r-header-text {
+  order: 2;
+  justify-self: end;
+  text-align: right;
+}
+.re-paper.re-classic .r-header.r-layout-right .r-avatar {
+  order: 3;
+}
+.re-paper.re-classic .r-header.r-layout-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.re-paper.re-classic .r-avatar {
+  width: 88px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  flex: none;
+}
+
+.re-paper.re-classic .r-name {
+  font-size: calc(var(--r-font-size, 13px) * 2);
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: var(--text-normal);
+}
+
+.re-paper.re-classic .r-role {
+  color: var(--text-muted);
+  font-size: 1em;
+  margin-bottom: 0;
+}
+
+.re-paper.re-classic .r-contact-grid-classic {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 20px;
+  font-size: 0.92em;
+  color: var(--text-muted);
+}
+
+.re-paper.re-classic .r-header.r-layout-top .r-contact-grid-classic {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+  width: 100%;
+}
+
+.re-paper.re-classic .r-cic-classic {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.re-paper.re-classic .r-cic-classic .r-ci-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--text-normal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.re-paper.re-classic .r-cic-classic .r-ci-icon svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.re-paper.re-classic .r-ci-label {
+  color: var(--text-faint);
+  flex: none;
+}
+
+.re-paper.re-classic .r-ci-value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.re-paper.re-classic h3.r-sec-classic {
+  font-size: 1.08em;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid var(--text-normal);
+  padding-bottom: 3px;
+  margin: var(--r-sec-spacing, 16px) 0 8px;
+  color: var(--text-normal);
+}
+
+.re-paper.re-classic .r-item-classic {
+  margin-bottom: 10px;
+}
+
+.re-paper.re-classic .r-item-classic .r-top-classic {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1em;
+}
+
+.re-paper.re-classic .r-item-classic .r-nm {
+  font-weight: 600;
+}
+
+.re-paper.re-classic .r-item-classic .r-dt {
+  color: var(--text-faint);
+  font-size: 0.92em;
+}
+
+.re-paper.re-classic .r-item-classic .r-sub {
+  color: var(--text-muted);
+  font-size: 0.96em;
+}
+
+.re-paper.re-classic ul {
+  margin: 3px 0 0;
+  padding-left: 18px;
+}
+
+.re-paper.re-classic ul li {
+  font-size: 0.96em;
+  margin: 2px 0;
+}
+
+.re-paper.re-classic .r-skills-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+/* ===== 全局样式面板（主题色 / 字号 / 行距 / 间距 / 页边距 / 自动一页纸） ===== */
+.re-style-panel summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.re-style-panel .re-sect-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2, 8px);
+}
+
+.re-style-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2, 8px);
+  min-height: 28px;
+}
+
+.re-style-label {
+  flex: none;
+  width: 80px;
+  white-space: nowrap;
+  font-size: var(--font-ui-small, 13px);
+  color: var(--text-muted);
+}
+
+.re-style-hint {
+  display: block;
+  font-size: var(--font-ui-smaller, 11px);
+  color: var(--text-faint);
+}
+
+.re-style-range {
+  flex: 1;
+  min-width: 0;
+}
+
+.re-style-val {
+  flex: none;
+  min-width: 44px;
+  text-align: right;
+  font-size: var(--font-ui-smaller, 11px);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 主题色色板：极简色块，无厚重边框 */
+.re-swatch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.re-swatch.re-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: transform 0.1s ease;
+  background: transparent;
+}
+
+/* 主题色通过 data-color 属性驱动，避免 JS setCssProps */
+.re-swatch[data-color="#7c5cff"] { background-color: #7c5cff; }
+.re-swatch[data-color="#2563eb"] { background-color: #2563eb; }
+.re-swatch[data-color="#0891b2"] { background-color: #0891b2; }
+.re-swatch[data-color="#059669"] { background-color: #059669; }
+.re-swatch[data-color="#65a30d"] { background-color: #65a30d; }
+.re-swatch[data-color="#ca8a04"] { background-color: #ca8a04; }
+.re-swatch[data-color="#ea580c"] { background-color: #ea580c; }
+.re-swatch[data-color="#dc2626"] { background-color: #dc2626; }
+.re-swatch[data-color="#db2777"] { background-color: #db2777; }
+.re-swatch[data-color="#9333ea"] { background-color: #9333ea; }
+.re-swatch[data-color="#0f766e"] { background-color: #0f766e; }
+.re-swatch[data-color="#475569"] { background-color: #475569; }
+
+.re-swatch.re-swatch:hover {
+  transform: scale(1.15);
+}
+
+.re-swatch.re-swatch.re-on {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.12),
+    0 0 0 2px var(--background-primary),
+    0 0 0 3.5px var(--interactive-accent);
+}
+
+/* 自动一页纸开关行 */
+.re-style-toggle-row {
+  justify-content: space-between;
+}
+
+.re-style-toggle-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.re-style-toggle {
+  display: flex;
+  align-items: center;
+}
+
+.re-style-toggle-btn.re-on {
+  color: var(--interactive-accent);
+}
+
+/* 预览状态栏（多页页数提示） */
+.re-preview-holder {
+  position: relative;
+}
+
+.re-preview-status {
+  display: none;
+  max-width: 720px;
+  margin: 8px auto 0;
+  font-size: var(--font-ui-smaller, 11px);
+  text-align: center;
+}
+
+.re-preview-status.re-hidden {
+  display: none;
+}
+
+.re-preview-status:not(.re-hidden) {
+  display: block;
+}
+
+.re-preview-status.re-status-pagecount {
+  color: var(--text-faint);
+}
+
+/* A4 分页线：内容超出一页时，在 paper 上叠加横向虚线 + 右侧页码标签
+   虚线/标签都不响应鼠标事件，pointer-events 由 .re-page-overlay 统一设为 none */
+.re-paper {
+  position: relative;
+}
+
+.re-page-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.re-page-break {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed rgba(124, 92, 255, 0.45);
+}
+
+.re-page-break-label {
+  position: absolute;
+  right: 6px;
+  top: -10px;
+  padding: 1px 6px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--text-faint);
+  background: var(--background-secondary, #f4f4f5);
+  border: 1px solid var(--background-modifier-border, #ddd);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ===== Timeline 模板预览（使用 Obsidian 主题变量） ===== */
+.re-paper.re-timeline .r-tl-list {
+  position: relative;
+}
+
+.re-paper.re-timeline .r-tl-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 88px 16px 1fr;
+  column-gap: 10px;
+  padding-bottom: 12px;
+}
+
+.re-paper.re-timeline .r-tl-item::before {
+  content: "";
+  position: absolute;
+  left: 105px;
+  top: 8px;
+  bottom: -4px;
+  width: 2px;
+  background: color-mix(
+    in srgb,
+    var(--r-theme, var(--interactive-accent)) 18%,
+    var(--background-primary)
+  );
+}
+
+.re-paper.re-timeline .r-tl-item:last-child::before {
+  display: none;
+}
+
+.re-paper.re-timeline .r-tl-time {
+  font-size: 0.9em;
+  color: var(--text-muted);
+  text-align: right;
+  padding-top: 2px;
+  line-height: 1.35;
+}
+
+.re-paper.re-timeline .r-tl-dot {
+  position: relative;
+}
+
+.re-paper.re-timeline .r-tl-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--r-theme, var(--interactive-accent));
+  border: 2px solid var(--background-primary);
+  box-shadow: 0 0 0 2px
+    color-mix(
+      in srgb,
+      var(--r-theme, var(--interactive-accent)) 45%,
+      var(--background-primary)
+    );
+}
+
+.re-paper.re-timeline .r-tl-body {
+  min-width: 0;
+}
+
+.re-paper.re-timeline .r-tl-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 1em;
+}
+
+.re-paper.re-timeline .r-tl-head .r-nm {
+  font-weight: 600;
+}
+
+.re-paper.re-timeline .r-tl-title {
+  color: var(--text-muted);
+  font-size: 0.95em;
+}
+
+.re-paper.re-timeline h3.r-sec-tl {
+  border-bottom: 1px solid var(--r-theme, var(--interactive-accent));
+}
+
+/* ===== Swiss 模板预览（瑞士网格风格，规则线颜色跟随主题明暗） ===== */
+.re-paper.re-swiss .r-header-swiss {
+  border-top: 4px solid var(--text-normal);
+  padding-top: 12px;
+  margin-bottom: 12px;
+}
+
+.re-paper.re-swiss .r-swiss-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.re-paper.re-swiss .r-swiss-name-block {
+  min-width: 0;
+}
+
+.re-paper.re-swiss .r-swiss-name {
+  font-size: calc(var(--r-font-size, 13px) * 2.6);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  color: var(--text-normal);
+}
+
+.re-paper.re-swiss .r-swiss-role {
+  font-size: 1.05em;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.re-paper.re-swiss .r-swiss-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.9em;
+  color: var(--text-muted);
+  border-top: 1px solid var(--text-normal);
+  margin-top: 10px;
+  padding-top: 8px;
+}
+
+.re-paper.re-swiss .r-swiss-sep {
+  color: var(--text-faint);
+}
+
+.re-paper.re-swiss h3.r-sec-swiss {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 2px solid var(--text-normal);
+  border-bottom: none;
+  padding-top: 6px;
+  margin: var(--r-sec-spacing, 16px) 0 6px;
+  font-size: 0.95em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-normal);
+}
+
+.re-paper.re-swiss h3.r-sec-swiss::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--r-theme, var(--interactive-accent));
+  flex: none;
+}
+
+.re-paper.re-swiss .r-item-swiss {
+  margin-bottom: 10px;
+}
+
+.re-paper.re-swiss .r-item-swiss .r-top-swiss {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 1em;
+}
+
+.re-paper.re-swiss .r-item-swiss .r-nm {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text-normal);
+}
+
+.re-paper.re-swiss .r-item-swiss .r-dt {
+  color: var(--text-muted);
+  font-size: 0.9em;
+}
+
+.re-paper.re-swiss ul li {
+  font-size: 0.96em;
+  margin: 2px 0;
+  color: var(--text-muted);
+}
+
+/* ---------- 证书模块编辑卡片 ---------- */
+.re-entry-list[data-section-list="certificates"] .re-entry-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-4-2, 8px);
+  padding: 8px;
+}
+
+.re-cert-thumb {
+  width: 80px;
+  height: 60px;
+  flex: none;
+  border-radius: var(--radius, 6px);
+  overflow: hidden;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.re-cert-thumb-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.re-cert-thumb-img.re-hidden {
+  visibility: hidden;
+}
+
+.re-cert-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.re-cert-url-row {
+  display: flex;
+}
+
+.re-cert-width-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2, 8px);
+}
+
+.re-cert-width-label {
+  font-size: var(--font-ui-smaller, 12px);
+  color: var(--text-muted);
+  flex: none;
+}
+
+.re-cert-width-row .re-range {
+  flex: 1;
+  min-width: 0;
+}
+
+.re-cert-width-val {
+  font-size: var(--font-ui-smaller, 12px);
+  color: var(--text-normal);
+  flex: none;
+  width: 38px;
+  text-align: right;
+}
+
+.re-cert-empty {
+  font-size: var(--font-ui-smaller, 12px);
+  color: var(--text-faint);
+  padding: 8px 2px;
+}
+
+.re-cert-hint {
+  font-size: var(--font-ui-smaller, 12px);
+  color: var(--text-faint);
+  margin: 6px 2px 0;
+}
+
+/* PDF 导出离屏捕获容器：固定定位、离屏隐藏、白色背景 */
+.re-pdf-capture {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  z-index: -1;
+  background-color: #fff;
+}
+
+.re-pdf-capture.re-pdf-a4 { width: 794px; }
+.re-pdf-capture.re-pdf-letter { width: 816px; }
+
+/* =====================================================================
+   移动端（.re-mobile 由 Platform.isMobile 在 onOpen 时加到 view 根节点）
+   设计要点：
+   1) 单栏显隐：.re-dual 由双栏 grid 改为块级，两 pane 默认 display:none，
+      仅带 .re-active 的 pane 显示（编辑/预览切换由 JS 控制 .re-active）。
+   2) 紧凑 header：隐藏标题与按钮文字，仅留图标；切换按钮置于最前。
+   3) 预览 A4 固定 794px，由 JS 计算 scale 等比缩放（applyPreviewFit），
+      此处只负责把 .re-paper 锁成固定宽度，使缩放测量正确。
+   4) 隐藏拖拽手柄，改用 ↑↓ 排序按钮（.re-move-btn）。
+   ===================================================================== */
+
+/* 根节点：撑满视图高度，纵向排布 header + 内容 */
+.re-mobile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* 双栏容器：移动端改块级，占满剩余高度 */
+.re-mobile .re-dual {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+}
+
+/* 两个 pane 默认隐藏，仅激活的那个显示 */
+.re-mobile .re-pane {
+  display: none;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  height: 100%;
+}
+
+.re-mobile .re-pane.re-active {
+  display: flex;
+}
+
+/* 紧凑 header：隐藏标题，按钮只显示图标 */
+.re-mobile .re-toolbar {
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+/* 移动端工具栏图标采用 Obsidian 默认 18px（--icon-s / --icon-xs），
+   桌面端保持插件自定的 16px。基础规则用 !important 写死 16px，故此处需同等覆盖。 */
+.re-mobile .re-icon-btn.re-icon-btn svg,
+.re-mobile .re-icon-btn.re-icon-btn .svg-icon {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+}
+
+.re-mobile .re-btn-label {
+  display: none;
+}
+
+.re-mobile .re-btn.re-btn {
+  padding: 4px 8px;
+  /* 灰底圆角矩形，与参考图一工具栏统一风格 */
+  border-radius: 4px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  border: 1px solid var(--background-modifier-border);
+  height: auto;
+  min-height: 28px;
+  box-shadow: none;
+}
+
+.re-mobile .re-tpl-select {
+  min-width: 96px;
+  max-width: 140px;
+}
+
+/* 表单内边距收紧 */
+.re-mobile .re-pane-body {
+  padding: 8px;
+}
+
+/* 预览：A4 固定 794px，缩放交给 JS（applyPreviewFit）。
+   holder 宽度锁 794，transform: scale 缩放，sizer 撑出缩放后的真实尺寸供双向滚动。
+   双指捏合：touch-action 放开单指 pan（正常滚动），把双指手势交给 JS 处理。 */
+.re-mobile .re-preview-scroll {
+  padding: 14px;
+  touch-action: pan-x pan-y;
+}
+
+/* sizer 仅用于撑出缩放后的布局尺寸（transform 不影响布局盒），自身不缩放 */
+.re-mobile .re-preview-sizer {
+  position: relative;
+}
+
+.re-mobile .re-preview-holder {
+  width: 794px;
+  max-width: 794px;
+  transform-origin: top left;
+  margin: 0;
+}
+
+.re-mobile .re-paper {
+  width: 794px;
+  max-width: 794px;
+  margin: 0;
+}
+
+/* 隐藏拖拽手柄（移动端统一用 ↑↓ 按钮，触屏拖拽体验差） */
+.re-mobile .re-basic-field-drag,
+.re-mobile .re-cert-drag,
+.re-mobile .re-section-drag {
+  display: none !important;
+}
+
+/* ↑↓ 排序按钮：桌面端与移动端都显示（模块级 / 行级条目排序统一入口） */
+.re-move-btn {
+  display: inline-flex;
+}
+
+/* 操作按钮行允许换行，避免小屏挤成一团 */
+.re-mobile .re-module-actions,
+.re-mobile .re-entry-actions,
+.re-mobile .re-basic-field-actions,
+.re-mobile .re-cert-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* =====================================================================
+   移动端多行文本框放大编辑层（方案 A）
+   说明：该 overlay 由 JS 仅在不含 .re-mobile 的 document.body 下创建，
+   因此此处用全局选择器，桌面端因元素不存在而无任何副作用。
+   ===================================================================== */
+
+.re-textarea-zoom-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--layer-modal, 1000);
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  animation: re-zoom-fade 0.15s ease;
+}
+
+@keyframes re-zoom-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.re-textarea-zoom-panel {
+  background: var(--background-primary, #fff);
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+  height: 88%;
+  max-height: calc(100% - 12px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.re-textarea-zoom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--background-modifier-border, #ddd);
+  flex: 0 0 auto;
+}
+
+.re-textarea-zoom-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-normal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.re-textarea-zoom-done {
+  flex: 0 0 auto;
+  margin-left: 12px;
+}
+
+/* 滚动容器：由 div 负责滚动，比让 <textarea> 直接在 flex 列中滚动更可靠 */
+.re-textarea-zoom-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  position: relative;
+}
+
+.re-textarea-zoom-area {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  border: none;
+  border-radius: 0;
+  resize: none;
+  padding: 14px;
+  font-size: 16px;
+  line-height: 1.6;
+  background: var(--background-primary, #fff);
+  color: var(--text-normal);
+  font-family: var(--font-text, inherit);
+  box-sizing: border-box;
+}
+
+.re-textarea-zoom-area:focus {
+  outline: none;
+}
+
+/* 滚动容器底部空白占位：确保文字不满一页时也能滚动，
+   并且光标所在行可上移到键盘上方，留出约三行空白间距。
+   用独立 div 而不是 textarea padding，避免 min-height:100% 吃掉空白。 */
+.re-textarea-zoom-spacer {
+  flex: 0 0 auto;
+  height: 4.8em; /* 3 × line-height 1.6em */
+}
+
+/* =====================================================================
+   视觉精修（2026-08-30）
+   设计取向：在 Obsidian 主题变量体系内做"克制而精致的编辑工具"升级。
+   - 不引入任何固定品牌色，全部走 var(--interactive-accent) 等主题变量
+   - 统一过渡曲线与时长，让悬浮 / 聚焦 / 展开 / 拖拽都有连贯的"手感"
+   - 折叠指示符、滑块重绘、菜单入场、键盘聚焦环、拖拽抬升、操作项微交互
+   - 左侧强调色 rail 作为全编辑器统一的视觉签名
+   ===================================================================== */
+
+.review-editor-root {
+  --re-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --re-dur: 0.16s;
+  --re-dur-slow: 0.26s;
+}
+
+/* ---------- 折叠指示符（旋转 chevron） ---------- */
+.re-sect > summary {
+  position: relative;
+  padding-right: 30px;
+  transition: background var(--re-dur) var(--re-ease), color var(--re-dur) var(--re-ease);
+}
+
+.re-sect > summary::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-faint);
+  border-bottom: 2px solid var(--text-faint);
+  transform: translateY(-70%) rotate(-45deg); /* 收起：指向右 ▸ */
+  transition: transform var(--re-dur-slow) var(--re-ease), border-color var(--re-dur) var(--re-ease);
+}
+
+.re-sect[open] > summary::after {
+  transform: translateY(-30%) rotate(45deg); /* 展开：指向下 ▾ */
+}
+
+.re-sect > summary:hover::after {
+  border-color: var(--interactive-accent);
+}
+
+/* 模块栏左侧 chevron（桌面端模块级用 ↑↓，但折叠态仍给一个旋转箭头） */
+.re-module-bar {
+  transition: background var(--re-dur) var(--re-ease), box-shadow var(--re-dur) var(--re-ease);
+}
+
+.re-module-bar::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  flex: none;
+  border-right: 2px solid var(--text-faint);
+  border-bottom: 2px solid var(--text-faint);
+  transform: rotate(45deg) translateY(-1px); /* 展开：指向下 ▾ */
+  transition: transform var(--re-dur-slow) var(--re-ease), border-color var(--re-dur) var(--re-ease);
+}
+
+.re-module.re-collapsed .re-module-bar::before {
+  transform: rotate(-45deg) translateY(0); /* 收起：指向右 ▸ */
+}
+
+.re-module-bar:hover::before {
+  border-color: var(--interactive-accent);
+}
+
+/* ---------- 滑块重绘（accent 拇指 + 轨道） ---------- */
+.re-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+  cursor: pointer;
+  transition: background var(--re-dur) var(--re-ease);
+}
+
+.re-range:hover {
+  background: var(--background-modifier-border-hover, var(--background-modifier-border));
+}
+
+.re-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--interactive-accent);
+  border: 2px solid var(--background-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform var(--re-dur) var(--re-ease), box-shadow var(--re-dur) var(--re-ease);
+}
+
+.re-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.re-range:active::-webkit-slider-thumb {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 4px var(--background-modifier-border-focus, rgba(124, 92, 255, 0.2));
+}
+
+.re-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--interactive-accent);
+  border: 2px solid var(--background-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.re-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+}
+
+/* ---------- 卡片 / 模块悬浮微抬升 ---------- */
+.re-pane,
+.re-module,
+.re-entry-card,
+.re-basic-field-row,
+.re-cf-row,
+.re-sect {
+  transition: box-shadow var(--re-dur) var(--re-ease), border-color var(--re-dur) var(--re-ease),
+    background var(--re-dur) var(--re-ease);
+}
+
+.re-module:hover {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+}
+
+.re-entry-card:hover {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  border-color: var(--background-modifier-border-hover, var(--background-modifier-border));
+}
+
+.re-basic-field-row:hover {
+  border-color: var(--background-modifier-border-hover, var(--background-modifier-border));
+}
+
+.re-cf-row:hover {
+  border-color: var(--background-modifier-border-hover, var(--background-modifier-border));
+}
+
+/* ---------- 按钮 / 操作项微交互 ---------- */
+.re-btn,
+.re-icon-btn,
+.re-layout-btn,
+.re-swatch,
+.re-export-item,
+.re-mode-item,
+.re-add-item,
+.re-icon-picker-item {
+  transition: background var(--re-dur) var(--re-ease), border-color var(--re-dur) var(--re-ease),
+    color var(--re-dur) var(--re-ease), box-shadow var(--re-dur) var(--re-ease),
+    transform var(--re-dur) var(--re-ease);
+}
+
+.re-btn.re-btn:hover {
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+}
+
+.re-btn.re-btn:active,
+.re-icon-btn.re-icon-btn:active,
+.re-layout-btn.re-layout-btn:active {
+  transform: translateY(1px);
+}
+
+.re-icon-btn.re-icon-btn:hover {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* 导出 / 添加菜单项：悬浮时轻微右移 + 左侧 accent 条 */
+.re-export-item:hover,
+.re-mode-item:hover,
+.re-add-item:hover {
+  padding-left: 14px;
+  box-shadow: inset 2px 0 0 var(--interactive-accent);
+}
+
+/* ---------- 键盘聚焦环（focus-visible） ---------- */
+.re-input:focus-visible,
+.re-textarea:focus-visible,
+.re-select:focus-visible,
+.re-tpl-select:focus-visible,
+.re-btn.re-btn:focus-visible,
+.re-icon-btn.re-icon-btn:focus-visible,
+.re-swatch.re-swatch:focus-visible,
+.re-layout-btn.re-layout-btn:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+
+/* ---------- 拖拽抬升 ---------- */
+.re-module.re-dragging,
+.re-entry-card.re-dragging,
+.re-basic-field-row.re-dragging {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  border-color: var(--interactive-accent);
+  transform: scale(1.012);
+}
+
+.re-basic-field-row.re-dragging {
+  transform: scale(1.01);
+}
+
+/* ---------- 菜单 / 选择器入场动画 ---------- */
+.re-export-menu,
+.re-mode-menu,
+.re-add-menu,
+.re-icon-picker {
+  animation: re-pop var(--re-dur-slow) var(--re-ease);
+  transform-origin: top;
+}
+
+@keyframes re-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- 左侧强调色 rail（统一视觉签名） ---------- */
+.re-pane-head {
+  position: relative;
+  overflow: hidden;
+}
+
+.re-pane-head::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--interactive-accent);
+  opacity: 0.35;
+  transition: opacity var(--re-dur) var(--re-ease);
+}
+
+.re-pane:hover .re-pane-head::before {
+  opacity: 0.7;
+}
+
+/* ===== 视图底部撑满窗口 =====
+   Obsidian 对所有自定义视图的 .view-content 加了底部 32px 内边距
+   （.workspace-leaf-content .view-content { padding: 12px 12px 32px }，
+   markdown 视图被官方单独清零、自定义视图没有），这就是视图底部那条
+   留白的真身。针对本视图清零，让双栏卡片直接顶到窗口底。 */
+.workspace-leaf-content[data-type="resume-editor-view"] .view-content {
+  /* 底部留 11px，让编辑/预览区整体上移共 11px，与窗口底/状态栏留呼吸感 */
+  padding: 0 0 11px;
+  overflow: hidden;
+}
+
+
+

@@ -1,0 +1,10 @@
+{
+  "id": "resume-editor",
+  "name": "Resume Editor",
+  "version": "0.11.1",
+  "minAppVersion": "1.11.4",
+  "description": "Edit and preview resumes with a form-driven editor, Chinese templates, live preview, and PDF/HTML/DOCX/LaTeX export, plus a configurable resume directory.",
+  "author": "hellokunzai",
+  "authorUrl": "https://github.com/hellokunzai",
+  "isDesktopOnly": false
+}
