@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>嵌入式软件-27届-蒋瀚</title><style>
+*{box-sizing:border-box;}
+body{margin:0;font-family:var(--r-font-family, "PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif);color:#222;}
+@page{size:A4;margin:14mm;}
+.re-paper{background:#fff;width:100%;max-width:720px;margin:0 auto;padding:var(--r-page-padding,30px 36px);min-height:900px;font-size:var(--r-font-size,13px);line-height:var(--r-line-height,1.5);}
+.re-paper .r-details li{margin:calc(var(--r-para-spacing,4px)) 0;}
+
+/* header 布局 */
+.re-paper .r-header{display:grid;align-items:center;gap:24px;margin-bottom:22px;}
+.re-paper .r-header.r-layout-left{grid-template-columns:auto 1fr auto;}
+.re-paper .r-header.r-layout-left .r-header-text{justify-self:start;}
+.re-paper .r-header.r-layout-right{grid-template-columns:1fr auto auto;}
+.re-paper .r-header.r-layout-right .r-contact-grid{order:1;}
+.re-paper .r-header.r-layout-right .r-header-text{order:2;justify-self:end;text-align:right;}
+.re-paper .r-header.r-layout-right .r-avatar{order:3;}
+.re-paper .r-header.r-layout-top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;}
+.re-paper .r-header-text{min-width:0;}
+.re-paper .r-avatar{width:90px;height:110px;object-fit:cover;border-radius:8px;border:1px solid #e0e0e0;flex:none;}
+.re-paper .r-name{font-size:calc(var(--r-font-size,13px) * 2);font-weight:700;margin:0 0 2px;}
+.re-paper .r-role{color:#666;font-size:1em;}
+.re-paper .r-contact-grid{display:grid;grid-template-columns:repeat(2, minmax(0, auto));gap:8px 18px;font-size:0.92em;color:#555;}
+.re-paper .r-header.r-layout-top .r-contact-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;width:100%;}
+.re-paper .r-header.r-layout-top .r-contact-item{flex:0 1 auto;white-space:nowrap;}
+.re-paper .r-contact-item{display:flex;align-items:center;gap:5px;min-width:0;}
+.re-paper .r-ci-icon{flex:none;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;}
+.re-paper .r-ci-icon svg{width:14px;height:14px;display:block;}
+.re-paper .r-ci-label{color:#888;flex:none;}
+.re-paper .r-ci-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.re-paper h3.r-sec{font-size:1.08em;letter-spacing:.04em;border-bottom:2px solid var(--r-theme,#7c5cff);padding-bottom:3px;margin:var(--r-sec-spacing,16px) 0 8px;}
+.re-paper .r-item{margin-bottom:10px;}
+.re-paper .r-item .r-top{display:flex;justify-content:space-between;font-size:1em;}
+.re-paper .r-item .r-nm{font-weight:600;}
+.re-paper .r-item .r-dt{color:#999;font-size:0.92em;}
+.re-paper .r-item .r-sub{color:#555;font-size:0.96em;}
+.re-paper ul{margin:3px 0 0;padding-left:18px;}
+.re-paper ul li{font-size:0.96em;margin:2px 0;}
+.re-paper .r-skills{font-size:0.96em;color:#555;}
+.re-paper.re-two-col{display:grid;grid-template-columns:34% 64%;gap:0;padding:0;align-items:stretch;}
+.re-paper.re-two-col .r-col-left{background:var(--r-theme,#475569);color:#fff;padding:28px 18px;min-height:900px;align-self:stretch;}
+.re-paper.re-two-col .r-col-left .r-twocol-avatar{width:110px;height:138px;border-radius:8px;border:none;display:block;margin:0 auto 18px;object-fit:cover;}
+.re-paper.re-two-col .r-col-left .r-twocol-headtext{text-align:center;margin-bottom:18px;}
+.re-paper.re-two-col .r-col-left .r-name{color:#fff;font-size:calc(var(--r-font-size,13px) * 1.8);margin:0 0 4px;}
+.re-paper.re-two-col .r-col-left .r-role{color:rgba(255,255,255,0.8);margin:0;}
+.re-paper.re-two-col .r-col-left .r-twocol-contacts{display:flex;flex-direction:column;gap:8px;margin-bottom:22px;font-size:0.9em;color:rgba(255,255,255,0.85);}
+.re-paper.re-two-col .r-col-left .r-twocol-contacts .r-contact-item{gap:10px;}
+.re-paper.re-two-col .r-col-left .r-twocol-contacts .r-ci-icon{color:rgba(255,255,255,0.9);}
+.re-paper.re-two-col .r-col-left .r-twocol-contacts .r-ci-value{white-space:normal;}
+.re-paper.re-two-col .r-col-left h3.r-sec{color:#fff;border-bottom:1px solid rgba(255,255,255,0.35);margin-top:18px;}
+.re-paper.re-two-col .r-col-left .r-item .r-nm{color:#fff;}
+.re-paper.re-two-col .r-col-left .r-item .r-sub{color:rgba(255,255,255,0.8);}
+.re-paper.re-two-col .r-col-left .r-item .r-dt{color:rgba(255,255,255,0.65);}
+.re-paper.re-two-col .r-col-left ul li{color:rgba(255,255,255,0.85);}
+.re-paper.re-two-col .r-col-right{min-width:0;padding:28px 22px;}
+.re-paper.re-two-col .r-col-right h3.r-sec{border-bottom:1px solid var(--r-theme,#7c5cff);}
+.re-paper.re-two-col.re-two-col-nogrid{grid-template-columns:1fr;}
+.re-paper.re-two-col.re-two-col-nogrid .r-col-right{padding:var(--r-page-padding,30px 36px);}
+.re-paper.re-academic{font-family:Georgia,"Songti SC",serif;}
+.re-paper.re-academic .r-name{text-align:center;border-bottom:3px double #333;padding-bottom:6px;}
+
+/* ===== Classic 模板（迁移自 magic-resume；刻意保留黑白气质，主题色不染标题线） ===== */
+.re-paper.re-classic .r-header-classic{display:grid;align-items:center;gap:24px;margin-bottom:18px;}
+.re-paper.re-classic .r-header.r-layout-left{grid-template-columns:auto 1fr auto;}
+.re-paper.re-classic .r-header.r-layout-left .r-header-text{justify-self:start;}
+.re-paper.re-classic .r-header.r-layout-right{grid-template-columns:1fr auto auto;}
+.re-paper.re-classic .r-header.r-layout-right .r-contact-grid{order:1;}
+.re-paper.re-classic .r-header.r-layout-right .r-header-text{order:2;justify-self:end;text-align:right;}
+.re-paper.re-classic .r-header.r-layout-right .r-avatar{order:3;}
+.re-paper.re-classic .r-header.r-layout-top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;}
+.re-paper.re-classic .r-avatar{width:88px;height:112px;object-fit:cover;border-radius:6px;border:1px solid #e0e0e0;flex:none;}
+.re-paper.re-classic .r-name{font-size:calc(var(--r-font-size,13px) * 2);font-weight:700;margin:0 0 2px;color:#1a1a1a;}
+.re-paper.re-classic .r-role{color:#555;font-size:1em;}
+.re-paper.re-classic .r-contact-grid-classic{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:6px 20px;font-size:0.92em;color:#444;}
+.re-paper.re-classic .r-header.r-layout-top .r-contact-grid-classic{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;width:100%;}
+.re-paper.re-classic .r-cic-classic{display:flex;align-items:center;gap:6px;min-width:0;}
+.re-paper.re-classic .r-cic-classic .r-ci-icon{width:14px;height:14px;flex:none;color:#222;display:inline-flex;align-items:center;justify-content:center;}
+.re-paper.re-classic .r-cic-classic .r-ci-icon svg{width:14px;height:14px;display:block;}
+.re-paper.re-classic .r-ci-label{color:#666;flex:none;}
+.re-paper.re-classic .r-ci-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.re-paper.re-classic h3.r-sec-classic{font-size:1.08em;letter-spacing:.04em;border-bottom:2px solid #222;padding-bottom:3px;margin:var(--r-sec-spacing,16px) 0 8px;color:#1a1a1a;}
+.re-paper.re-classic .r-item-classic{margin-bottom:10px;}
+.re-paper.re-classic .r-item-classic .r-top-classic{display:flex;justify-content:space-between;font-size:1em;}
+.re-paper.re-classic .r-item-classic .r-nm{font-weight:600;color:#1a1a1a;}
+.re-paper.re-classic .r-item-classic .r-dt{color:#888;font-size:0.92em;}
+.re-paper.re-classic .r-item-classic .r-sub{color:#555;font-size:0.96em;}
+.re-paper.re-classic ul{margin:3px 0 0;padding-left:18px;}
+.re-paper.re-classic ul li{font-size:0.96em;margin:2px 0;color:#333;}
+.re-paper.re-classic .r-skills-list{margin:4px 0 0;padding-left:18px;}
+.re-paper.re-classic .r-skills-list li{font-size:0.96em;margin:2px 0;color:#333;}
+
+/* ===== Timeline 模板（参考 magic-resume 时间轴布局原生重写） ===== */
+.re-paper.re-timeline .r-tl-list{position:relative;}
+.re-paper.re-timeline .r-tl-item{position:relative;display:grid;grid-template-columns:88px 16px 1fr;column-gap:10px;padding-bottom:12px;}
+.re-paper.re-timeline .r-tl-item::before{content:"";position:absolute;left:105px;top:8px;bottom:-4px;width:2px;background:#e5e1f2;background:color-mix(in srgb, var(--r-theme,#7c5cff) 18%, #fff);}
+.re-paper.re-timeline .r-tl-item:last-child::before{display:none;}
+.re-paper.re-timeline .r-tl-time{font-size:0.9em;color:#777;text-align:right;padding-top:2px;line-height:1.35;}
+.re-paper.re-timeline .r-tl-dot{position:relative;}
+.re-paper.re-timeline .r-tl-dot::after{content:"";position:absolute;left:50%;top:6px;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:var(--r-theme,#7c5cff);border:2px solid #fff;box-shadow:0 0 0 2px color-mix(in srgb, var(--r-theme,#7c5cff) 45%, #fff);}
+.re-paper.re-timeline .r-tl-body{min-width:0;}
+.re-paper.re-timeline .r-tl-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:1em;}
+.re-paper.re-timeline .r-tl-head .r-nm{font-weight:600;}
+.re-paper.re-timeline .r-tl-title{color:#666;font-size:0.95em;}
+.re-paper.re-timeline h3.r-sec-tl{border-bottom:1px solid var(--r-theme,#7c5cff);}
+
+/* ===== Swiss 模板（瑞士网格风格原生重写：粗黑规则线 + 大字标题 + 主题色方块标记） ===== */
+.re-paper.re-swiss .r-header-swiss{border-top:4px solid #111;padding-top:12px;margin-bottom:12px;}
+.re-paper.re-swiss .r-swiss-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;}
+.re-paper.re-swiss .r-swiss-name-block{min-width:0;}
+.re-paper.re-swiss .r-swiss-name{font-size:calc(var(--r-font-size,13px) * 2.6);font-weight:800;letter-spacing:.02em;line-height:1.05;color:#111;}
+.re-paper.re-swiss .r-swiss-role{font-size:1.05em;color:#444;margin-top:3px;}
+.re-paper.re-swiss .r-swiss-contacts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:0.9em;color:#444;border-top:1px solid #111;margin-top:10px;padding-top:8px;}
+.re-paper.re-swiss .r-swiss-sep{color:#bbb;}
+.re-paper.re-swiss h3.r-sec-swiss{display:flex;align-items:center;gap:8px;border-top:2px solid #111;border-bottom:none;padding-top:6px;margin:var(--r-sec-spacing,16px) 0 6px;font-size:0.95em;letter-spacing:.12em;text-transform:uppercase;color:#111;}
+.re-paper.re-swiss h3.r-sec-swiss::before{content:"";width:9px;height:9px;background:var(--r-theme,#7c5cff);flex:none;}
+.re-paper.re-swiss .r-item-swiss{margin-bottom:10px;}
+.re-paper.re-swiss .r-item-swiss .r-top-swiss{display:flex;justify-content:space-between;align-items:baseline;font-size:1em;}
+.re-paper.re-swiss .r-item-swiss .r-nm{font-weight:700;text-transform:uppercase;letter-spacing:.02em;color:#111;}
+.re-paper.re-swiss .r-item-swiss .r-dt{color:#777;font-size:0.9em;}
+.re-paper.re-swiss ul li{font-size:0.96em;margin:2px 0;color:#333;}
+
+/* ===== LeftRight 模板（左：头像+联系；右：姓名+内容） ===== */
+.re-paper.re-leftright{display:grid;grid-template-columns:30% 68%;gap:22px;align-items:start;}
+.re-paper.re-leftright .r-col-left{position:sticky;top:0;align-self:start;}
+.re-paper.re-leftright .r-col-right{min-width:0;}
+.re-paper.re-leftright .r-avatar{width:100%;max-width:140px;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:8px;margin:0 auto 12px;display:block;}
+.re-paper.re-leftright .r-col-left .r-contact-grid{grid-template-columns:1fr;gap:6px;}
+.re-paper.re-leftright.re-leftright-nogrid{grid-template-columns:1fr;}
+.re-paper.re-leftright.re-leftright-nogrid .r-col-left{display:none;}
+
+/* ===== Modern 模板（干净留白 + 左侧主题色条） ===== */
+.re-paper.re-modern .r-header{border-left:4px solid var(--r-theme,#2563eb);padding-left:14px;}
+.re-paper.re-modern .r-name{color:var(--r-theme,#2563eb);}
+.re-paper.re-modern h3.r-sec{border-bottom:none;border-left:3px solid var(--r-theme,#2563eb);padding-left:8px;}
+
+/* ===== Minimalist 模板（极简：细发丝线 + 小号大写标题） ===== */
+.re-paper.re-minimalist .r-name{font-weight:600;letter-spacing:.04em;}
+.re-paper.re-minimalist h3.r-sec{border-bottom:1px solid #ddd;font-size:0.82em;letter-spacing:.18em;text-transform:uppercase;color:#444;font-weight:600;}
+.re-paper.re-minimalist .r-item .r-top{border-bottom:1px dotted #eee;padding-bottom:3px;}
+
+/* ===== Elegant 模板（衬线 + 精致分隔） ===== */
+.re-paper.re-elegant{font-family:Georgia,"Songti SC",var(--r-font-family,serif);}
+.re-paper.re-elegant .r-name{text-align:left;font-weight:600;letter-spacing:.06em;}
+.re-paper.re-elegant h3.r-sec{border-bottom:1px solid var(--r-theme,#5b3a29);color:var(--r-theme,#5b3a29);font-style:italic;font-weight:600;}
+.re-paper.re-elegant .r-header.r-layout-top{text-align:left;align-items:flex-start;}
+
+/* ===== Creative 模板（活泼：主题色标题块 + 圆角卡片） ===== */
+.re-paper.re-creative .r-header{border-radius:10px;background:color-mix(in srgb, var(--r-theme,#db2777) 10%, #fff);padding:14px 18px;}
+.re-paper.re-creative .r-name{color:var(--r-theme,#db2777);}
+.re-paper.re-creative h3.r-sec{background:var(--r-theme,#db2777);color:#fff;border:none;border-radius:4px;padding:4px 10px;display:inline-block;font-size:0.95em;}
+
+/* ===== Editorial 模板（杂志风：大写标题 + 主题色方块标记） ===== */
+.re-paper.re-editorial .r-name{font-weight:800;letter-spacing:.02em;}
+.re-paper.re-editorial h3.r-sec{display:flex;align-items:center;gap:8px;border-bottom:none;border-top:2px solid var(--r-theme,#0f766e);padding-top:6px;font-size:0.92em;letter-spacing:.14em;text-transform:uppercase;color:var(--r-theme,#0f766e);}
+.re-paper.re-editorial h3.r-sec::before{content:"";width:10px;height:10px;background:var(--r-theme,#0f766e);flex:none;}
+
+/* ===== 证书作品（对齐 magic-resume 内置模块） ===== */
+.re-paper .r-cert-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;}
+.re-paper .r-cert-img{max-width:150px;max-height:90px;width:auto;height:auto;object-fit:contain;border:1px solid #e5e5e5;border-radius:4px;background:#fff;}
+.re-paper{--r-theme:#475569;--r-font-size:13px;--r-line-height:1.55;--r-sec-spacing:18px;--r-page-padding:44px;--r-font-family:Microsoft YaHei;--r-para-spacing:4px;}</style></head><body><div class="re-paper re-minimalist">
+    <div class="r-header r-layout-left">
+      <img class="r-avatar" src="app://758209cd9f8b23e6c671d1eae5be2a8341a2/D:/%E8%92%8B%E7%80%9A/Documents/%E5%B5%8C%E5%85%A5%E5%BC%8F/note/image/%E7%AE%80%E5%8E%86%E5%A4%B4%E5%83%8F-%E8%92%8B%E7%80%9A.jpg?1797858908786" style="width:74px;height:74px;border-radius:6px;">
+      <div class="r-header-text">
+        <div class="r-name">蒋瀚</div>
+        <div class="r-role">电子/嵌入式软件开发</div>
+      </div>
+      <div class="r-contact-grid"><div class="r-contact-item"><span class="r-ci-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span class="r-ci-value">15858531984</span></div><div class="r-contact-item"><span class="r-ci-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span class="r-ci-value">1626748192@qq.com</span></div><div class="r-contact-item"><span class="r-ci-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span class="r-ci-value">男 | 21岁</span></div></div>
+    </div>
+  <h3 class="r-sec">工作经历</h3><div class="r-item"><div class="r-top"><span class="r-nm">南京魔数团信息科技有限公司</span><span class="r-dt">2026.10 - 至今</span></div><div class="r-sub">高级嵌入式软件工程师</div><div class="r-details"><ul><li>主导智能眼镜嵌入式软件方案设计与固件架构搭建，负责核心模块开发及跨端联调</li><li>统筹 Obeing 系列产品的嵌入式研发，涵盖智能眼镜、智能腕带、智能指环及桌宠，负责技术选型、任务拆解与交付推进</li></ul></div></div><div class="r-item"><div class="r-top"><span class="r-nm">埃特博朗（Etteplan）</span><span class="r-dt">2026.02 - 2026.09</span></div><div class="r-sub">嵌入式软件实习生</div><div class="r-details"><ul><li>芬兰上市工程技术服务公司，客户覆盖工业设备与医疗器械领域</li><li>参与轨道交通隔振器测量系统及 ESP32-S3 腕带式 IoT 健康监测终端研发</li><li>多次参与客户需求沟通与技术方案评审，负责需求分析、嵌入式功能开发及迭代交付</li></ul></div></div><h3 class="r-sec">教育经历</h3><div class="r-item"><div class="r-top"><span class="r-nm">温州理工学院</span><span class="r-dt">2023 - 2027</span></div><div class="r-sub">电子信息工程技术 · 本科</div><div class="r-details"><ul><li>全球人工智能算法大赛 浙江省二等奖</li><li>蓝桥杯程序设计大赛 浙江省二等奖</li></ul></div></div><h3 class="r-sec">项目经历</h3><div class="r-item"><div class="r-top"><span class="r-nm">Obeing智能眼镜系列(Bes2800YP)</span><span class="r-dt">2026.10 - 至今</span></div><div class="r-sub">嵌入式软件工程师|量产项目</div><div class="r-details"><ul><li>编译优化与内存管理： 基于编译器行为及硬件运行约束，制定项目专属编译优化策略，针对不支持 Flash XIP 的场景启用 LTO，优化跨编译单元代码，显著压缩 .text、.rodata 段占用，可用 SRAM 从 150KB 提升至 300KB+。</li><li>LVGL 底层定制： 针对单色智能眼镜显示特性，将 LVGL 原有 RGB 颜色处理机制改造为 G8 灰度模式，重构底层颜色处理链路，减少冗余颜色数据存储，降低显示内存占用。</li><li>双目显示优化： 设计并实现左右眼显示差分算法，计算双目画面数据差异，为差异化刷新与显示同步提供底层支持，减少冗余数据处理。</li><li>智能提词算法与端侧显示优化:独立设计并实现基于双路评分机制的文本匹配算法，针对中文、日文阅读特征引入拼音与平假名辅助匹配，优化跳读、复读、回读等非连续阅读场景，较传统文本匹配算法显著提升跟读定位准确性。</li></ul></div></div><div class="r-item"><div class="r-top"><span class="r-nm">Obeing 智能眼镜跨平台固件框架（ObeingOS）</span><span class="r-dt">2026.11 - 至今</span></div><div class="r-sub">嵌入式软件工程师</div><div class="r-details"><ul><li>系统架构设计： 参与负责新一代智能眼镜固件架构设计与开发，构建平台抽象层、应用框架、系统服务及应用层的分层架构，支持业务模块独立开发与按需裁剪。</li><li>跨平台适配： 设计统一平台抽象层（PAL），基于函数指针表与句柄机制封装跨平台接口，实现Obeing眼镜,B端项目,Linux后端等多端共用应用代码，支持脱离硬件进行业务开发与调试。</li><li>运行时框架： 自研事件驱动的 Runtime，设计三级优先级加权调度机制、异步 Worker 及事件总线，实现应用与常驻服务的生命周期管理、跨模块通信与异步任务调度。</li><li>UI 框架与编译器： 基于 LVGL 9 自研 XML 声明式 UI 编译器，构建页面管理、焦点管理、弹窗仲裁及公共控件体系，配套开发字体裁剪、字形缓存与图片资源打包工具。</li><li>工程化建设： 基于 CMake 与 Kconfig 搭建多平台可配置构建体系，使用 Python 开发统一编译、烧录工具，集成 Unity 与 CTest 自动化单元测试框架。</li></ul></div></div><div class="r-item"><div class="r-top"><span class="r-nm">ESP32-S3 腕带式 IoT 健康监测终端</span><span class="r-dt">2026.04 - 2026.09</span></div><div class="r-sub">嵌入式软件工程师｜量产项目</div><div class="r-details"><ul><li>基于 ESP32-S3 的 IoT 健康监测终端（已量产交付首批 200 台，持续迭代中），集成 PPG、EDA、IMU、环境传感器等多源数据采集，支持 BLE、Wi-Fi、USB 通信及 WebSocket 云端数据同步，配备 410×502 AMOLED 显示屏。</li><li>BLE 协议栈迁移：针对 Bluedroid 协议栈 RAM 占用过高、挤压应用可用内存的问题，主导迁移至 NimBLE，完成 GATT 服务迁移及兼容性验证；协议栈 RAM 占用降低约 50%，降低系统功耗并释放应用可用内存。</li><li>系统内存优化：针对系统长期运行偶发崩溃的问题，分析 .bss/.data 段、FreeRTOS 任务栈及 Heap 使用情况，定位内存瓶颈，通过 PSRAM 数据迁移、栈空间裁剪与 LVGL/BLE 协议栈优化释放 SRAM，剩余可用内存由 12 KB 提升至 80 KB，消除偶发崩溃、提高长期运行稳定性。</li><li>传感器驱动：完成 GH3220 生理信号 SoC 驱动适配，实现 SPI 通信、寄存器配置及算法初始化，支持 25 Hz 高采样率 PPG 数据实时采集（DMA 传输）与心率等生理数据采集。</li><li>OTA 升级模块：主导开发，支持 HTTP 在线升级及 USB 本地升级，集成 SHA-256 镜像校验、断点续传及版本回滚机制；完成量产阶段 100+ 次断电/异常升级验证，断点续传与防变砖自动回滚成功率 100%。</li><li>GUI 适配：负责 LVGL 图形界面适配与性能优化，完成 AMOLED 驱动适配，优化双 Buffer 配置与渲染刷新链路，使 AMOLED 刷新率提升至 60 fps，LVGL 栈内存占用降低 40%。</li><li>云端通信：参与 WebSocket 通信模块开发，实现 JSON 数据编解码、设备状态同步及健康数据实时推送，完成设备与 Web 管理平台的数据交互。</li><li>射频共存优化：针对 SoftAP 配网场景下开启蓝牙导致 STA 连接断开的问题，分析 ESP32 Wi-Fi/BLE 射频共存机制，按配网状态重构蓝牙协议栈启停策略，配网及联网阶段暂停 BLE 协议栈、待 STA 连接稳定后重新启动，降低 2.4GHz RF 资源竞争，提高配网成功率与连接稳定性。</li></ul></div></div><h3 class="r-sec">专业技能</h3><ul class="r-skills-list"><li>熟悉 C/C++ 嵌入式开发，具备 MCU 底层开发及驱动开发经验，了解内存管理、寄存器、启动流程等。</li><li>熟练 ESP32、STM32（ARM Cortex-M）等 MCU 开发，熟悉启动流程、内存布局、外设配置、低功耗设计。</li><li>熟练 ESP-IDF 开发框架，熟悉组件化开发、CMake、Menuconfig、Kconfig 等。</li><li>熟练掌握 Bootloader 开发及 A/B 双分区 IAP/OTA 固件升级方案，实现上电自检、升级掉电保护、升级失败自动回滚机制，有效避免设备变砖。</li><li>熟悉 FreeRTOS，熟悉任务调度、临界区保护、任务间通信、同步机制、内存管理。</li><li>熟练使用 UART、TIM、DMA 等片上外设；熟悉 RS485、CAN、Modbus 各类总线协议。</li><li>熟练掌握侵入式链表、队列、环形缓冲区等数据结构；擅长分层、抽象、解耦设计，把控代码质量与复用性。</li><li>熟练 LVGL UI 开发，具备显示驱动移植与适配经验，熟悉对象管理、事件处理、样式系统与数据刷新链路。</li><li>了解蓝牙 BLE 开发，了解 NimBLE 协议栈，具备蓝牙设备连接与数据传输调试经验。</li></ul><h3 class="r-sec">自我评价</h3><ul class="r-details"><li>嵌入式软件基础扎实，熟悉 MCU、RTOS 与常用通信协议，注重软件架构、模块化设计与系统可靠性；持续学习 Zephyr、Rust 等现代嵌入式技术，具备将新技术快速落地到实际项目的工程能力。</li></ul></div></body></html>
